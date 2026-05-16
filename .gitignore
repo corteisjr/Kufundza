@@ -1,0 +1,11 @@
+docs/*
+!docs/superpowers/
+node_modules/
+.next/
+out/
+.env.local
+.env
+*.log
+dist/
+coverage/
+.DS_Store
