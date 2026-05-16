@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { BigButton } from "@/components/big-button";
 import { KidCard } from "@/components/kid-card";
 import { ProgressTrail } from "@/components/progress-trail";
 import { MascotReaction } from "@/components/mascot-reaction";
+import { useSound } from "@/hooks/useSound";
 
 const AVATARS = ["🦒", "🦁", "🦓", "🐘", "🐢", "🦜", "🌳", "🌞"];
 
@@ -30,6 +31,11 @@ export default function ComecarPage() {
   const [avatar, setAvatar] = useState<string>(AVATARS[0]);
   const [age, setAge] = useState<number | null>(null);
   const [lang, setLang] = useState<"pt" | "en" | null>(null);
+
+  const { play } = useSound();
+  useEffect(() => {
+    play("eco_hello");
+  }, [play]);
 
   const canGoNext = useMemo(() => {
     if (step === 0) return name.trim().length >= 2;
