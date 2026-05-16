@@ -131,8 +131,19 @@ function createBrowserManager(): SoundManager {
     notify();
   });
 
+  let cachedSnapshot: SoundSnapshot = {
+    muted: prefs.muted,
+    volume: prefs.volume,
+    firstInteraction: prefs.firstInteraction,
+    enabled: true,
+  };
+
   function snapshot(): SoundSnapshot {
-    return {
+    return cachedSnapshot;
+  }
+
+  function invalidateSnapshot(): void {
+    cachedSnapshot = {
       muted: prefs.muted,
       volume: prefs.volume,
       firstInteraction: prefs.firstInteraction,
@@ -141,6 +152,7 @@ function createBrowserManager(): SoundManager {
   }
 
   function notify() {
+    invalidateSnapshot();
     for (const l of listeners) l();
   }
 
@@ -181,7 +193,7 @@ function createBrowserManager(): SoundManager {
   function effectiveVolume(event: SoundEvent, override?: number): number {
     if (prefs.muted) return 0;
     const def = SOUND_CATALOG[event];
-    const base = override ?? def.baseVolume;
+    const base = clamp(override ?? def.baseVolume, 0, 1);
     const v = clamp(prefs.volume, 0, VOLUME_MAX) * base;
     return motionReduced ? v * 0.5 : v;
   }
@@ -232,12 +244,12 @@ function createBrowserManager(): SoundManager {
 
   function toggleMute(): void {
     prefs.muted = !prefs.muted;
+    prefs.firstInteraction = false;
     if (prefs.muted) {
       // Stop everything currently playing.
       for (const howl of howls.values()) howl.stop();
       currentAmbient = null;
     }
-    markInteracted();
     persist();
     notify();
   }

@@ -19,10 +19,10 @@ export const defaultSoundPrefs: SoundPrefs = {
 };
 
 export function loadSoundPrefs(): SoundPrefs {
-  if (typeof window === "undefined") return defaultSoundPrefs;
+  if (typeof window === "undefined") return { ...defaultSoundPrefs };
   try {
     const raw = window.localStorage.getItem(KEY);
-    if (!raw) return defaultSoundPrefs;
+    if (!raw) return { ...defaultSoundPrefs };
     const parsed = JSON.parse(raw) as Partial<SoundPrefs>;
     return {
       muted: parsed.muted ?? defaultSoundPrefs.muted,
@@ -31,7 +31,7 @@ export function loadSoundPrefs(): SoundPrefs {
         parsed.firstInteraction ?? defaultSoundPrefs.firstInteraction,
     };
   } catch {
-    return defaultSoundPrefs;
+    return { ...defaultSoundPrefs };
   }
 }
 
