@@ -12,6 +12,7 @@ import { ProgressTrail } from "@/components/progress-trail";
 import { BigButton } from "@/components/big-button";
 import { getSubject, type Subject } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
+import { useSound, useThinkingSound } from "@/hooks/useSound";
 
 export default function MateriaPage() {
   const params = useParams<{ materia: string }>();
@@ -41,6 +42,8 @@ function ChatExperience({ subject }: { subject: Subject }) {
     ],
   });
 
+  const { play } = useSound();
+
   const [stars, setStars] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
   const [moodOverride, setMoodOverride] = useState<"celebrating" | null>(null);
@@ -55,6 +58,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
   }, [messages, status]);
 
   const isStreaming = status === "streaming" || status === "submitted";
+  useThinkingSound(isStreaming);
   const mood: "happy" | "thinking" | "celebrating" =
     moodOverride ?? (isStreaming ? "thinking" : "happy");
 
@@ -88,10 +92,18 @@ function ChatExperience({ subject }: { subject: Subject }) {
   function pickChoice(label: string, correct: boolean) {
     void append({ role: "user", content: label });
     if (correct) {
-      setStars((s) => Math.min(s + 1, 5));
+      play("quiz_correct");
+      play("xp_gain", { volume: 0.6 });
+      setStars((s) => {
+        const next = Math.min(s + 1, 5);
+        if (next === 5 && s < 5) play("lesson_complete");
+        return next;
+      });
       setBurstKey((k) => k + 1);
       setMoodOverride("celebrating");
       setTimeout(() => setMoodOverride(null), 1800);
+    } else {
+      play("quiz_wrong");
     }
   }
 
