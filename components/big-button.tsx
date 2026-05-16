@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { soundManager } from "@/lib/sounds";
 
 type Variant = "primary" | "success" | "info" | "sun" | "ghost";
 
@@ -14,6 +15,7 @@ type BaseProps = {
   iconRight?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
+  silent?: boolean;
 };
 
 const variantClasses: Record<Variant, string> = {
@@ -53,14 +55,22 @@ export function BigButton({
   iconRight,
   className,
   children,
+  silent,
+  onClick,
   ...rest
 }: ButtonProps) {
+  const handleClick: React.MouseEventHandler<HTMLButtonElement> = (ev) => {
+    if (!silent) soundManager.play("click");
+    onClick?.(ev);
+  };
+
   return (
     <motion.button
       whileHover={{ y: -3, rotate: -0.4 }}
       whileTap={{ y: 4, rotate: 0 }}
       transition={{ type: "spring", stiffness: 360, damping: 20 }}
       className={buttonClasses(variant, size, className)}
+      onClick={handleClick}
       {...(rest as React.ComponentProps<typeof motion.button>)}
     >
       {iconLeft ? <span className="text-2xl leading-none">{iconLeft}</span> : null}
