@@ -9,3 +9,5 @@ out/
 dist/
 coverage/
 .DS_Store
+tsconfig.tsbuildinfo
+.claude/
