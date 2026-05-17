@@ -8,6 +8,7 @@ import { KidCard } from "@/components/kid-card";
 import { ProgressTrail } from "@/components/progress-trail";
 import { StarReward } from "@/components/star-reward";
 import { MascotReaction } from "@/components/mascot-reaction";
+import { useSound } from "@/hooks/useSound";
 import { SUBJECTS } from "@/lib/subjects";
 
 type Profile = {
@@ -25,6 +26,8 @@ const SUBJECT_PROGRESS: Record<string, { stars: number; pct: number; total: numb
 
 export default function AprenderPage() {
   const [profile, setProfile] = useState<Profile>({});
+  const { startAmbient, stopAmbient, isMuted } = useSound();
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -32,6 +35,15 @@ export default function AprenderPage() {
       if (raw) setProfile(JSON.parse(raw));
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (isMuted) {
+      stopAmbient();
+      return;
+    }
+    startAmbient("ambient_savanna");
+    return () => stopAmbient();
+  }, [isMuted, startAmbient, stopAmbient]);
 
   const greeting = profile.name?.trim()
     ? `Olá, ${profile.name.trim()}!`

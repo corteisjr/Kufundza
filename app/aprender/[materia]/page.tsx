@@ -1,7 +1,7 @@
 "use client";
 
 import { notFound, useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useChat } from "@ai-sdk/react";
 import { Mic, Send, Volume2, HelpCircle, RotateCcw } from "lucide-react";
@@ -49,6 +49,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
   const [moodOverride, setMoodOverride] = useState<"celebrating" | null>(null);
   const [difficulty, setDifficulty] = useState(2);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const lastAssistantSoundedId = useRef<string | null>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -89,6 +90,18 @@ function ChatExperience({ subject }: { subject: Subject }) {
   const showChoices =
     !hasUserInteracted && Boolean(subject.multipleChoice);
 
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (!lastMessage || lastMessage.role !== "assistant") return;
+    if (!hasUserInteracted) return;
+    if (lastMessage.id === introId) return;
+    if (isStreaming) return;
+    if (lastAssistantSoundedId.current === lastMessage.id) return;
+
+    lastAssistantSoundedId.current = lastMessage.id;
+    play("eco_happy", { volume: 0.55 });
+  }, [hasUserInteracted, introId, isStreaming, messages, play]);
+
   function pickChoice(label: string, correct: boolean) {
     void append({ role: "user", content: label });
     if (correct) {
@@ -109,6 +122,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
 
   function askForHelp() {
     if (isStreaming) return;
+    play("whoosh", { volume: 0.45 });
     void append({
       role: "user",
       content: "Preciso de ajuda 🤔 Podes explicar de outra forma, mais devagar?",
@@ -122,17 +136,26 @@ function ChatExperience({ subject }: { subject: Subject }) {
     setStars(0);
     setBurstKey(0);
     setMoodOverride(null);
+    lastAssistantSoundedId.current = null;
+    play("pop", { volume: 0.55 });
   }
 
   function speak(text: string) {
     if (typeof window === "undefined") return;
     if (!("speechSynthesis" in window)) return;
+    play("chip", { volume: 0.5 });
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(stripMarkdown(text));
     utter.lang = "pt-PT";
     utter.rate = 0.95;
     utter.pitch = 1.05;
     window.speechSynthesis.speak(utter);
+  }
+
+  function submitMessage(ev: FormEvent<HTMLFormElement>) {
+    if (isStreaming || !input.trim()) return;
+    play("whoosh", { volume: 0.45 });
+    handleSubmit(ev);
   }
 
   return (
@@ -167,6 +190,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
             <div className="flex gap-2">
               <BigButton
                 onClick={resetConversation}
+                silent
                 variant="ghost"
                 size="md"
                 iconLeft={<RotateCcw className="h-5 w-5" />}
@@ -176,6 +200,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
               </BigButton>
               <BigButton
                 onClick={askForHelp}
+                silent
                 variant="ghost"
                 size="md"
                 iconLeft={<HelpCircle className="h-5 w-5" />}
@@ -299,7 +324,10 @@ function ChatExperience({ subject }: { subject: Subject }) {
                   </span>
                   <button
                     type="button"
-                    onClick={() => reload()}
+                    onClick={() => {
+                      play("whoosh", { volume: 0.45 });
+                      void reload();
+                    }}
                     className="tap-pop rounded-full border-[3px] border-coral bg-white px-4 py-1.5 text-sm font-extrabold text-coral shadow-chunk-coral"
                   >
                     Tentar de novo
@@ -310,7 +338,7 @@ function ChatExperience({ subject }: { subject: Subject }) {
           </div>
 
           <form
-            onSubmit={handleSubmit}
+            onSubmit={submitMessage}
             className="flex items-center gap-3 border-t-[3px] border-terra/10 bg-white/80 px-4 py-4 md:px-6"
           >
             <button
@@ -373,7 +401,10 @@ function ChatExperience({ subject }: { subject: Subject }) {
                 <button
                   key={n}
                   type="button"
-                  onClick={() => setDifficulty(n)}
+                  onClick={() => {
+                    play("chip", { volume: 0.45 });
+                    setDifficulty(n);
+                  }}
                   className={cn(
                     "h-10 flex-1 rounded-xl border-[3px] font-display text-lg font-bold transition",
                     n <= difficulty

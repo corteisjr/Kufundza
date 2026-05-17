@@ -83,6 +83,7 @@ export function BigButton({
 type LinkProps = BaseProps & {
   href: string;
   prefetch?: boolean;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 };
 
 export function BigLink({
@@ -94,12 +95,20 @@ export function BigLink({
   children,
   href,
   prefetch,
+  silent,
+  onClick,
 }: LinkProps) {
+  const handleClick: React.MouseEventHandler<HTMLAnchorElement> = (ev) => {
+    if (!silent) soundManager.play("click");
+    onClick?.(ev);
+  };
+
   return (
     <Link
       href={href}
       prefetch={prefetch}
       className={buttonClasses(variant, size, className)}
+      onClick={handleClick}
     >
       {iconLeft ? <span className="text-2xl leading-none">{iconLeft}</span> : null}
       <span className="leading-none">{children}</span>

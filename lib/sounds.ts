@@ -27,7 +27,7 @@ export type SoundEvent =
   | "eco_happy"
   | "ambient_savanna";
 
-type AmbientEvent = Extract<SoundEvent, `ambient_${string}`>;
+export type AmbientEvent = Extract<SoundEvent, `ambient_${string}`>;
 
 export interface PlayOptions {
   volume?: number; // overrides baseVolume for this play only

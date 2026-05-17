@@ -34,6 +34,37 @@ Tudo com linguagem simples, positiva e encorajadora.
 - Progresso em “Minhas Aventuras” + certificado simples em imagem (download).
 - Suporte a modo claro/escuro automático.
 
+## Sons e mute
+
+A aplicação tem uma camada de áudio leve para feedback de cliques, conquistas e
+saudações do mascote Eco. As regras principais:
+
+- **Por padrão, na primeira visita o som está MUTADO**. Um pequeno tooltip
+  “🔊 Toque para ativar os sons!” aparece no botão de som no topo direito.
+- **Volume máximo limitado a 70%** — proteção auditiva para crianças.
+- **Preferência persistida** em `localStorage` (chave `kufundza_sound_prefs`).
+- **Respeita `prefers-reduced-motion`** — som ambiente é desativado e o volume
+  geral é reduzido pela metade.
+
+### Como desativar globalmente
+
+Defina em `.env.local`:
+
+```env
+NEXT_PUBLIC_SOUNDS_ENABLED=false
+```
+
+E reinicie o servidor (`pnpm dev` / `pnpm build`). O botão de som ainda aparece
+no header, mas fica desativado visualmente.
+
+### Onde baixar os áudios
+
+A pasta `public/sounds/` contém um `SOUNDS.md` com o catálogo dos 15 eventos
+esperados, vibe sugerida e fontes CC0 / Pixabay / Mixkit recomendadas. Enquanto
+um arquivo ausente é tolerado (degrada silenciosamente em produção; emite warn
+único em dev), recomenda-se ter ao menos `click`, `quiz_correct`, `quiz_wrong`,
+`xp_gain` e `eco_hello` para uma experiência mínima.
+
 ## Como Rodar Localmente
 
 ## 1) Pré-requisitos
@@ -171,7 +202,7 @@ Você pode trocar só alterando `.env.local`:
 
 ```env
 OLLAMA_MODEL=llama3.2:3b-instruct
-```
+```****
 
 ou:
 

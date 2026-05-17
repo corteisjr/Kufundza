@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import {
+  type AmbientEvent,
   soundManager,
   type PlayOptions,
   type SoundEvent,
@@ -23,6 +24,11 @@ export function useSound() {
     (event: SoundEvent) => soundManager.stop(event),
     [],
   );
+  const startAmbient = useCallback(
+    (event: AmbientEvent) => soundManager.startAmbient(event),
+    [],
+  );
+  const stopAmbient = useCallback(() => soundManager.stopAmbient(), []);
 
   const toggleMute = useCallback(() => soundManager.toggleMute(), []);
   const setVolume = useCallback((v: number) => soundManager.setVolume(v), []);
@@ -30,6 +36,8 @@ export function useSound() {
   return {
     play,
     stop,
+    startAmbient,
+    stopAmbient,
     toggleMute,
     setVolume,
     isMuted: snapshot.muted,

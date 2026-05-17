@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { soundManager } from "@/lib/sounds";
 
 type Accent = "sol" | "baoba" | "rio" | "milho" | "coral";
 
@@ -53,6 +54,9 @@ export function KidCard({
   ariaLabel,
 }: KidCardProps) {
   const isInteractive = Boolean(href || onClick);
+  const handleTap = React.useCallback(() => {
+    soundManager.play("pop");
+  }, []);
 
   const inner = (
     <motion.div
@@ -88,17 +92,27 @@ export function KidCard({
 
   if (href) {
     return (
-      <Link href={href} aria-label={ariaLabel} className="block focus-visible:outline-none">
+      <Link
+        href={href}
+        aria-label={ariaLabel}
+        className="block focus-visible:outline-none"
+        onClick={handleTap}
+      >
         {inner}
       </Link>
     );
   }
 
   if (onClick) {
+    const handleClick = () => {
+      handleTap();
+      onClick();
+    };
+
     return (
       <button
         type="button"
-        onClick={onClick}
+        onClick={handleClick}
         aria-label={ariaLabel}
         className="block w-full text-left focus-visible:outline-none"
       >
